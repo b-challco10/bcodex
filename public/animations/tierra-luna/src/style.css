@@ -1,0 +1,596 @@
+*{
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+html, body{
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background:#000814;
+  font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
+}
+canvas{
+  display: block;
+}
+.titulo {
+    position: absolute;
+    top: 30px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 100;
+    text-align: center;
+    user-select: none;
+    
+    /* Animación de entrada */
+    animation: titleSlideDown 0.8s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    opacity: 0;
+    transform: translateX(-50%) translateY(-30px);
+}
+
+@keyframes titleSlideDown {
+    to {
+        opacity: 1;
+        transform: translateX(-50%) translateY(0);
+    }
+}
+
+.titulo h1 {
+    color: #ffffff;
+    font-size: 32px;
+    font-weight: 700;
+    letter-spacing: 6px;
+    text-transform: uppercase;
+    margin: 0;
+    padding: 0;
+    
+    /* Efecto de gradiente en el texto */
+    background: linear-gradient(135deg, #ffffff 0%, #0945e9 50%, #4a7eff 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    
+    /* Sombras para efecto glow */
+    text-shadow: 
+        0 0 40px rgba(100, 150, 255, 0.15),
+        0 0 80px rgba(100, 150, 255, 0.05);
+    
+    position: relative;
+    display: inline-block;
+}
+
+/* Línea decorativa debajo del título */
+.titulo h1::after {
+    content: '';
+    position: absolute;
+    bottom: -8px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 60px;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, #4a7eff, transparent);
+    border-radius: 2px;
+    animation: titleLinePulse 3s ease-in-out infinite;
+}
+
+@keyframes titleLinePulse {
+    0%, 100% { 
+        width: 60px; 
+        opacity: 0.4;
+    }
+    50% { 
+        width: 120px; 
+        opacity: 1;
+    }
+}
+
+/* Subtítulo decorativo */
+.titulo .subtitle {
+    display: block;
+    color: rgba(255, 255, 255, 0.363);
+    font-size: 11px;
+    font-weight: 300;
+    letter-spacing: 8px;
+    text-transform: uppercase;
+    margin-top: 12px;
+    -webkit-text-fill-color: rgba(255, 255, 255, 0.623);
+    
+    /* Animación de parpadeo sutil */
+    animation: subtitlePulse 4s ease-in-out infinite;
+}
+
+@keyframes subtitlePulse {
+    0%, 100% { opacity: 0.3; }
+    50% { opacity: 0.6; }
+}
+/* ============================================
+   PANEL MODERNO BLACK - SOLO ESTILO Y ANIMACIÓN
+============================================ */
+.panel-planetas {
+    position: absolute;
+    top: 20px;
+    left: 20px;
+    width: 180px;
+    z-index: 100;
+
+    /* Fondo y efectos */
+    background: rgba(0, 0, 0, 0.85);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    border-radius: 16px;
+    padding: 18px 16px 16px 16px;
+
+    /* Sombras modernas */
+    box-shadow: 
+        0 20px 40px -12px rgba(0, 0, 0, 0.8),
+        inset 0 1px 0 rgba(255, 255, 255, 0.05);
+
+    /* Animación de entrada */
+    animation: slideIn 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    opacity: 0;
+    transform: translateX(-30px);
+}
+
+@keyframes slideIn {
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+/* Hover del panel - animación sutil */
+.panel-planetas:hover {
+    transform: translateY(-2px);
+    box-shadow: 
+        0 25px 50px -12px rgba(0, 0, 0, 0.9),
+        inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    border-color: rgba(255, 255, 255, 0.1);
+    transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* ============================================
+   HEADER DEL PANEL
+============================================ */
+.panel-planetas h2 {
+    color: #ffffff;
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin-bottom: 14px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    opacity: 0.9;
+    position: relative;
+}
+
+/* Línea decorativa animada */
+.panel-planetas h2::after {
+    content: '';
+    position: absolute;
+    bottom: -1px;
+    left: 0;
+    width: 30px;
+    height: 2px;
+    background: linear-gradient(90deg, #4a7eff, transparent);
+    border-radius: 2px;
+    animation: lineGrow 2s ease-in-out infinite;
+}
+
+@keyframes lineGrow {
+    0%, 100% { width: 30px; opacity: 0.6; }
+    50% { width: 60px; opacity: 1; }
+}
+
+/* ============================================
+   BOTONES DEL PANEL
+============================================ */
+.panel-planetas button {
+    width: 100%;
+    margin-bottom: 8px;
+    padding: 10px 12px;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    background: rgba(255, 255, 255, 0.03);
+    color: rgba(255, 255, 255, 0.6);
+    font-size: 13px;
+    font-weight: 500;
+    transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+    position: relative;
+    overflow: hidden;
+    text-align: left;
+    letter-spacing: 0.3px;
+}
+
+/* Efecto de brillo al pasar el mouse */
+.panel-planetas button::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(135deg, rgba(100, 150, 255, 0.05), transparent);
+    opacity: 0;
+    transition: opacity 0.3s ease;
+}
+
+.panel-planetas button:hover {
+    background: rgba(255, 255, 255, 0.06);
+    transform: translateX(8px) scale(1.02);
+    color: #ffffff;
+    border: 1px solid rgba(100, 150, 255, 0.15);
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+}
+
+.panel-planetas button:hover::before {
+    opacity: 1;
+}
+
+/* Efecto de clic */
+.panel-planetas button:active {
+    transform: translateX(4px) scale(0.96);
+    transition-duration: 0.1s;
+}
+
+/* ============================================
+   ESTADO ACTIVO DEL BOTÓN
+============================================ */
+.panel-planetas button.activo {
+    background: rgba(100, 150, 255, 0.08);
+    color: #ffffff;
+    border: 1px solid rgba(100, 150, 255, 0.2);
+    box-shadow: 0 0 20px rgba(100, 150, 255, 0.05);
+}
+
+/* Indicador de estado activo (punto) */
+.panel-planetas button .status {
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.1);
+    margin-left: 8px;
+    transition: all 0.4s ease;
+    vertical-align: middle;
+}
+
+.panel-planetas button.activo .status {
+    background: #4ade80;
+    box-shadow: 0 0 16px rgba(74, 222, 128, 0.3);
+    animation: pulse 1.5s ease-in-out infinite;
+}
+
+@keyframes pulse {
+    0%, 100% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(1.5); opacity: 0.7; }
+}
+
+/* ============================================
+   BOTÓN RESET
+============================================ */
+.panel-planetas .btn-reset {
+    margin-top: 4px;
+    margin-bottom: 0;
+    background: rgba(255, 255, 255, 0.02);
+    border: 1px solid rgba(255, 255, 255, 0.04);
+    text-align: center;
+    font-size: 12px;
+    color: rgba(255, 255, 255, 0.3);
+    padding: 8px;
+    border-radius: 10px;
+}
+
+.panel-planetas .btn-reset:hover {
+    background: rgba(255, 255, 255, 0.04);
+    color: rgba(255, 255, 255, 0.6);
+    transform: translateX(0) scale(1.02);
+    border-color: rgba(255, 255, 255, 0.08);
+}
+
+.panel-planetas .btn-reset:active {
+    transform: scale(0.96);
+}
+/* ============================================
+   PANEL DE INFORMACIÓN - MEJORADO
+============================================ */
+.info-panel {
+    position: absolute;
+    top: 30px;
+    right: 30px;
+    width: 280px;
+    z-index: 100;
+
+    /* Fondo y efectos mejorados */
+    background: rgba(0, 0, 0, 0.88);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 16px;
+    padding: 22px 20px 20px 20px;
+
+    /* Sombras mejoradas */
+    box-shadow: 
+        0 25px 50px -12px rgba(0, 0, 0, 0.9),
+        inset 0 1px 0 rgba(255, 255, 255, 0.06);
+
+    color: #ffffff;
+    
+    /* Estado oculto - mejorado */
+    opacity: 0;
+    transform: translateX(60px) scale(0.95);
+    pointer-events: none;
+    transition: 
+        opacity 0.5s cubic-bezier(0.34, 1.56, 0.64, 1),
+        transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1),
+        box-shadow 0.3s ease;
+}
+
+/* Estado visible - mejorado */
+.info-panel.visible {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+    pointer-events: auto;
+}
+
+/* Hover del panel - efecto mejorado */
+.info-panel:hover {
+    transform: translateX(0) translateY(-3px) scale(1.01);
+    box-shadow: 
+        0 30px 60px -12px rgba(0, 0, 0, 0.95),
+        inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    border-color: rgba(255, 255, 255, 0.12);
+    transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* ============================================
+   HEADER DEL PANEL - MEJORADO
+============================================ */
+.info-panel h2 {
+    color: #ffffff;
+    font-size: 16px;
+    font-weight: 600;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin-bottom: 18px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    opacity: 0.9;
+    position: relative;
+}
+
+/* Línea decorativa animada - mejorada */
+.info-panel h2::after {
+    content: '';
+    position: absolute;
+    bottom: -1px;
+    left: 0;
+    width: 40px;
+    height: 2px;
+    background: linear-gradient(90deg, #4a7eff, #7a9eff, transparent);
+    border-radius: 2px;
+    animation: infoLineGrow 2.5s ease-in-out infinite;
+}
+
+@keyframes infoLineGrow {
+    0%, 100% { 
+        width: 40px; 
+        opacity: 0.5;
+    }
+    50% { 
+        width: 80px; 
+        opacity: 1;
+    }
+}
+
+/* ============================================
+   CONTENIDO DEL PANEL - MEJORADO
+============================================ */
+.info-panel p {
+    margin: 10px 0;
+    line-height: 1.6;
+    color: rgba(255, 255, 255, 0.7);
+    font-size: 14px;
+    font-weight: 300;
+    letter-spacing: 0.3px;
+}
+
+/* ============================================
+   ITEMS DE INFORMACIÓN - MEJORADOS
+============================================ */
+.info-panel .info-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+    opacity: 0;
+    transform: translateX(20px);
+    animation: infoItemSlide 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+
+.info-panel .info-item:last-child {
+    border-bottom: none;
+}
+
+/* Animación escalonada */
+.info-panel .info-item:nth-child(1) { animation-delay: 0.1s; }
+.info-panel .info-item:nth-child(2) { animation-delay: 0.18s; }
+.info-panel .info-item:nth-child(3) { animation-delay: 0.26s; }
+.info-panel .info-item:nth-child(4) { animation-delay: 0.34s; }
+.info-panel .info-item:nth-child(5) { animation-delay: 0.42s; }
+.info-panel .info-item:nth-child(6) { animation-delay: 0.5s; }
+
+@keyframes infoItemSlide {
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+/* Etiquetas - mejoradas */
+.info-panel .info-item .label {
+    font-size: 12px;
+    color: rgba(255, 255, 255, 0.4);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    font-weight: 500;
+    transition: color 0.3s ease;
+}
+
+.info-panel .info-item:hover .label {
+    color: rgba(255, 255, 255, 0.6);
+}
+
+/* Valores - mejorados */
+.info-panel .info-item .value {
+    font-size: 14px;
+    color: #ffffff;
+    font-weight: 500;
+    background: rgba(74, 126, 255, 0.05);
+    padding: 2px 12px;
+    border-radius: 100px;
+    border: 1px solid rgba(74, 126, 255, 0.05);
+    transition: all 0.3s ease;
+}
+
+.info-panel .info-item:hover .value {
+    background: rgba(74, 126, 255, 0.1);
+    border-color: rgba(74, 126, 255, 0.15);
+    box-shadow: 0 0 20px rgba(74, 126, 255, 0.05);
+}
+
+/* ============================================
+   ICONO DECORATIVO - NUEVO
+============================================ */
+.info-panel .panel-icon {
+    position: absolute;
+    top: 18px;
+    right: 18px;
+    font-size: 20px;
+    opacity: 0.2;
+    animation: iconFloat 4s ease-in-out infinite;
+}
+
+@keyframes iconFloat {
+    0%, 100% { transform: translateY(0) rotate(0deg); }
+    50% { transform: translateY(-4px) rotate(5deg); }
+}
+
+/* ============================================
+   BADGE DE ESTADO - NUEVO
+============================================ */
+.info-panel .status-badge {
+    display: inline-block;
+    background: rgba(74, 222, 128, 0.1);
+    color: #4ade80;
+    font-size: 10px;
+    font-weight: 600;
+    padding: 2px 10px;
+    border-radius: 100px;
+    border: 1px solid rgba(74, 222, 128, 0.15);
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    margin-top: 6px;
+    animation: badgePulse 2s ease-in-out infinite;
+}
+
+@keyframes badgePulse {
+    0%, 100% { opacity: 0.6; }
+    50% { opacity: 1; }
+}
+
+/* ============================================
+   RESPONSIVE - MEJORADO
+============================================ */
+@media (max-width: 768px) {
+    .info-panel {
+        top: auto;
+        bottom: 20px;
+        right: 50%;
+        transform: translateX(50%) translateY(80px) scale(0.95);
+        width: calc(100% - 40px);
+        max-width: 320px;
+        padding: 18px 16px 16px 16px;
+    }
+    
+    .info-panel.visible {
+        transform: translateX(50%) translateY(0) scale(1);
+    }
+    
+    .info-panel:hover {
+        transform: translateX(50%) translateY(-2px) scale(1.01);
+    }
+    
+    .info-panel h2 {
+        font-size: 14px;
+        margin-bottom: 14px;
+        padding-bottom: 10px;
+    }
+    
+    .info-panel p {
+        font-size: 13px;
+    }
+    
+    .info-panel .info-item .label {
+        font-size: 11px;
+    }
+    
+    .info-panel .info-item .value {
+        font-size: 13px;
+        padding: 2px 10px;
+    }
+    
+    .info-panel .panel-icon {
+        font-size: 18px;
+        top: 14px;
+        right: 14px;
+    }
+}
+
+@media (max-width: 400px) {
+    .info-panel {
+        width: calc(100% - 24px);
+        padding: 14px 12px 12px 12px;
+        bottom: 12px;
+        right: 50%;
+        transform: translateX(50%) translateY(60px) scale(0.95);
+        border-radius: 14px;
+    }
+    
+    .info-panel.visible {
+        transform: translateX(50%) translateY(0) scale(1);
+    }
+    
+    .info-panel:hover {
+        transform: translateX(50%) translateY(-2px) scale(1.01);
+    }
+    
+    .info-panel h2 {
+        font-size: 13px;
+        margin-bottom: 12px;
+        padding-bottom: 8px;
+    }
+    
+    .info-panel .info-item {
+        padding: 7px 0;
+    }
+    
+    .info-panel .info-item .label {
+        font-size: 10px;
+        letter-spacing: 0.5px;
+    }
+    
+    .info-panel .info-item .value {
+        font-size: 12px;
+        padding: 2px 8px;
+    }
+    
+    .info-panel .panel-icon {
+        font-size: 16px;
+        top: 12px;
+        right: 12px;
+    }
+}

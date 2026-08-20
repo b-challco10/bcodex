@@ -1,0 +1,32 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: linear-gradient(135deg, #ffe0ec 0%, #fff5e6 100%);
+  font-family: 'Segoe UI', Arial, sans-serif;
+}
+
+.contenedor {
+  text-align: center;
+  background: #ffffff;
+  padding: 30px;
+  border-radius: 20px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+}
+
+h1 {
+  color: #ff6f91;
+  font-size: 28px;
+}
+
+canvas {
+  background: transparent;
+  border-radius: 12px;
+}
