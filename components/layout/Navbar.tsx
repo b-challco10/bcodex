@@ -36,11 +36,6 @@ const links = [
     icon: Box,
   },
   {
-    href: "/tutoriales",
-    label: "Tutoriales",
-    icon: BookOpen,
-  },
-  {
     href: "/sobre",
     label: "Sobre",
     icon: UserRound,

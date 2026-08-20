@@ -28,10 +28,6 @@ export default function Footer() {
               <Link href="/contacto" className="hover:text-cyan-400">
                 Contacto
               </Link>
-
-              <Link href="/tutoriales" className="hover:text-cyan-400">
-                Tutoriales
-              </Link>
             </div>
           </div>
 
