@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fuegos Artificiales</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div id="container">
+        <canvas id="canvas"></canvas>
+        <div id="info">
+            <p>Haz clic para lanzar un fuego artificial</p>
+            <p class="sub">Click derecho: auto-lanzamiento | Mantén click: múltiples</p>
+        </div>
+        <div id="stats">
+            <span id="particleCount">0</span> partículas
+        </div>
+        <div id="warning" style="display:none; position:absolute; top:60px; left:50%; transform:translateX(-50%); background:rgba(255,50,50,0.9); color:white; padding:8px 16px; border-radius:8px; font-size:13px; z-index:100; backdrop-filter:blur(4px);">
+            ⚠️ Límite de partículas alcanzado
+        </div>
+    </div>
+    <script src="script.js"></script>
+</body>
+</html>

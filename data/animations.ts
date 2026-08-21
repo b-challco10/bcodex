@@ -130,4 +130,27 @@ export const animations: Animation[] = [
       js: "/animations/pino/script.js",
     },
   },
+  {
+    id: 9,
+    slug: "fuegos-artificiales",
+    title: "Fuegos Artificiales Interactivos",
+    description:
+      "Espectáculo de fuegos artificiales con partículas dinámicas, múltiples tipos de explosión y efectos de brillo.",
+    technology: "Canvas",
+    thumbnail: "/thumbnails/fuegos.png",
+    tags: [
+      "Canvas",
+      "Partículas",
+      "Interactivo",
+      "Animación",
+      "Efectos Visuales",
+    ],
+    path: "/animations/fartificial/index.html",
+    publicUrl: "https://animation-fireworks.netlify.app/",
+    source: {
+      html: "/animations/fartificial/index.html",
+      css: "/animations/fartificial/style.css",
+      js: "/animations/fartificial/script.js",
+    },
+  },
 ];
