@@ -65,7 +65,7 @@ export const animations: Animation[] = [
       js: "/animations/flor/script.js",
     },
   },
-    {
+  {
     id: 5,
     slug: "tulipan",
     title: "Tulipan",
@@ -81,7 +81,7 @@ export const animations: Animation[] = [
       js: "/animations/tulipan/script.js",
     },
   },
-    {
+  {
     id: 6,
     slug: "pastel",
     title: "Pastel",
@@ -97,7 +97,7 @@ export const animations: Animation[] = [
       js: "/animations/pastel/script.js",
     },
   },
-      {
+  {
     id: 7,
     slug: "cubo-3d",
     title: "Cubo 3D",
@@ -113,5 +113,21 @@ export const animations: Animation[] = [
       js: "/animations/cubo/script.js",
     },
   },
-      
+  {
+    id: 8,
+    slug: "pino-navideno-3d",
+    title: "Pino Navideño 3D",
+    description:
+      "Animación interactiva de un pino navideño generado con puntos 3D y efectos de brillo.",
+    technology: "Three.js",
+    thumbnail: "/thumbnails/pino.png",
+    tags: ["Three.js", "3D", "Navidad", "Puntos", "Animación"],
+    path: "/animations/pino/index.html",
+    publicUrl: "https://animation-pino.netlify.app/",
+    source: {
+      html: "/animations/pino/index.html",
+      css: "/animations/pino/style.css",
+      js: "/animations/pino/script.js",
+    },
+  },
 ];
