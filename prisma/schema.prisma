@@ -1,0 +1,74 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+enum Role {
+  USER
+  ADMIN
+}
+
+model Profile {
+  id        String   @id @db.Uuid
+  email     String   @unique
+  name      String?
+  role      Role     @default(USER)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  projects  Project[]
+  tutorials Tutorial[]
+
+  @@map("profiles")
+}
+
+model Project {
+  id          Int      @id @default(autoincrement())
+  slug        String   @unique
+  title       String
+  description String
+  technology  String
+  thumbnail   String?
+  publicUrl   String?
+  tags        String[]
+  html        String?
+  css         String?
+  js          String?
+  published   Boolean  @default(true)
+
+  authorId String?  @db.Uuid
+  author   Profile? @relation(fields: [authorId], references: [id], onDelete: SetNull)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([technology])
+  @@index([published])
+  @@index([authorId])
+  @@map("projects")
+}
+
+model Tutorial {
+  id          Int     @id @default(autoincrement())
+  slug        String  @unique
+  title       String
+  description String
+  content     String
+  thumbnail   String?
+  published   Boolean @default(true)
+
+  authorId String?  @db.Uuid
+  author   Profile? @relation(fields: [authorId], references: [id], onDelete: SetNull)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([published])
+  @@index([authorId])
+  @@map("tutorials")
+}
