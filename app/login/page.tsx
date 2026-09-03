@@ -2,7 +2,14 @@
 
 import { FormEvent, useState } from "react";
 import Link from "next/link";
-import { Mail, Lock, LogIn, ArrowLeft } from "lucide-react";
+
+import {
+  ArrowLeft,
+  Lock,
+  LogIn,
+  Mail,
+} from "lucide-react";
+
 import { createSupabaseClient } from "@/lib/supabase/client";
 
 export default function LoginPage() {
@@ -10,32 +17,39 @@ export default function LoginPage() {
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
-  const [success, setSuccess] = useState("");
 
-  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(
+    event: FormEvent<HTMLFormElement>,
+  ) {
     event.preventDefault();
 
     setLoading(true);
     setError("");
-    setSuccess("");
 
-    const { error } = await supabase.auth.signInWithPassword({
-      email,
-      password,
-    });
+    const { data, error } =
+      await supabase.auth.signInWithPassword({
+        email,
+        password,
+      });
 
-    if (error) {
-      setError("El correo o la contraseña no son correctos.");
+    if (error || !data.user) {
+      setError(
+        "No se pudo iniciar sesión. Comprueba tu correo y contraseña.",
+      );
+
       setLoading(false);
       return;
     }
 
-    setSuccess("Inicio de sesión correcto.");
-
-    window.location.href = "/";
+    /*
+     * La sesión ya está creada en Supabase.
+     *
+     * Mandamos al usuario a una ruta intermedia
+     * que comprobará su rol en el servidor.
+     */
+    window.location.href = "/auth/redirect";
   }
 
   return (
@@ -55,7 +69,9 @@ export default function LoginPage() {
               <LogIn size={22} />
             </div>
 
-            <h1 className="text-3xl font-bold text-white">Iniciar sesión</h1>
+            <h1 className="text-3xl font-bold text-white">
+              Iniciar sesión
+            </h1>
 
             <p className="mt-2 text-sm leading-6 text-zinc-500">
               Accede a tu cuenta de BCodex.
@@ -81,9 +97,12 @@ export default function LoginPage() {
                   id="email"
                   type="email"
                   value={email}
-                  onChange={(event) => setEmail(event.target.value)}
+                  onChange={(event) =>
+                    setEmail(event.target.value)
+                  }
                   placeholder="tu@email.com"
                   required
+                  autoComplete="email"
                   className="w-full rounded-xl border border-zinc-800 bg-black/30 py-3.5 pl-11 pr-4 text-white outline-none transition placeholder:text-zinc-600 focus:border-cyan-400 focus:ring-2 focus:ring-cyan-400/10"
                 />
               </div>
@@ -107,24 +126,21 @@ export default function LoginPage() {
                   id="password"
                   type="password"
                   value={password}
-                  onChange={(event) => setPassword(event.target.value)}
-                  placeholder="••••••••"
+                  onChange={(event) =>
+                    setPassword(event.target.value)
+                  }
+                  placeholder="Tu contraseña"
                   required
+                  autoComplete="current-password"
                   className="w-full rounded-xl border border-zinc-800 bg-black/30 py-3.5 pl-11 pr-4 text-white outline-none transition placeholder:text-zinc-600 focus:border-cyan-400 focus:ring-2 focus:ring-cyan-400/10"
                 />
               </div>
             </div>
 
             {error && (
-              <p className="rounded-xl border border-red-500/20 bg-red-500/10 px-4 py-3 text-sm text-red-400">
+              <div className="rounded-xl border border-red-500/20 bg-red-500/10 px-4 py-3 text-sm leading-5 text-red-400">
                 {error}
-              </p>
-            )}
-
-            {success && (
-              <p className="rounded-xl border border-cyan-500/20 bg-cyan-500/10 px-4 py-3 text-sm text-cyan-300">
-                {success}
-              </p>
+              </div>
             )}
 
             <button
@@ -133,12 +149,16 @@ export default function LoginPage() {
               className="flex w-full items-center justify-center gap-2 rounded-xl bg-cyan-400 px-6 py-3.5 font-semibold text-black transition hover:bg-cyan-300 disabled:cursor-not-allowed disabled:opacity-50"
             >
               <LogIn size={18} />
-              {loading ? "Iniciando sesión..." : "Iniciar sesión"}
+
+              {loading
+                ? "Iniciando sesión..."
+                : "Iniciar sesión"}
             </button>
           </form>
 
           <p className="mt-6 text-center text-sm text-zinc-500">
             ¿Todavía no tienes una cuenta?{" "}
+
             <Link
               href="/registro"
               className="font-medium text-cyan-400 transition hover:text-cyan-300"
