@@ -32,18 +32,13 @@ export async function proxy(request: NextRequest) {
     },
   );
 
-  // Refresca/valida la sesión de Supabase.
   await supabase.auth.getUser();
 
   return response;
 }
-
 export const config = {
   matcher: [
-    /*
-     * Ejecutar en las rutas de la aplicación,
-     * excepto archivos estáticos y recursos internos de Next.
-     */
-    "/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp|css|js)$).*)",
+    "/admin/:path*",
+    "/api/admin/:path*",
   ],
 };

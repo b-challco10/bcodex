@@ -8,6 +8,7 @@ import {
   FolderKanban,
   Palette,
   Box,
+  BookOpen,
   UserRound,
   Mail,
   Menu,
@@ -18,6 +19,8 @@ import {
 } from "lucide-react";
 
 import { createSupabaseClient } from "@/lib/supabase/client";
+
+const supabase = createSupabaseClient();
 
 const links = [
   {
@@ -41,6 +44,11 @@ const links = [
     icon: Box,
   },
   {
+    href: "/tutoriales",
+    label: "Tutoriales",
+    icon: BookOpen,
+  },
+  {
     href: "/sobre",
     label: "Sobre",
     icon: UserRound,
@@ -57,35 +65,35 @@ export default function Navbar() {
   const [email, setEmail] = useState<string | null>(null);
   const [isAdmin, setIsAdmin] = useState(false);
 
-  const supabase = createSupabaseClient();
-
   useEffect(() => {
     let mounted = true;
 
     async function loadUser() {
-      const {
-        data: { user },
-      } = await supabase.auth.getUser();
+      try {
+        const response = await fetch("/api/auth/me", {
+          cache: "no-store",
+        });
 
-      if (!mounted) return;
+        const data = await response.json();
 
-      if (!user) {
+        if (!mounted) return;
+
+        if (!data.user) {
+          setEmail(null);
+          setIsAdmin(false);
+          return;
+        }
+
+        setEmail(data.user.email ?? null);
+        setIsAdmin(data.isAdmin === true);
+      } catch (error) {
+        console.error("Error cargando usuario:", error);
+
+        if (!mounted) return;
+
         setEmail(null);
         setIsAdmin(false);
-        return;
       }
-
-      setEmail(user.email ?? null);
-
-      const { data: profile } = await supabase
-        .from("profiles")
-        .select("role")
-        .eq("id", user.id)
-        .maybeSingle();
-
-      if (!mounted) return;
-
-      setIsAdmin(profile?.role === "ADMIN");
     }
 
     loadUser();
@@ -100,7 +108,7 @@ export default function Navbar() {
       mounted = false;
       subscription.unsubscribe();
     };
-  }, [supabase]);
+  }, []);
 
   async function handleLogout() {
     await supabase.auth.signOut();
@@ -115,7 +123,6 @@ export default function Navbar() {
   return (
     <header className="sticky top-0 z-50 border-b border-white/10 bg-black/80 backdrop-blur-xl">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-6">
-        {/* Logo */}
         <Link
           href="/"
           className="text-2xl font-bold tracking-wide text-white transition hover:text-cyan-400"
@@ -136,7 +143,6 @@ export default function Navbar() {
             </Link>
           ))}
 
-          {/* Administración */}
           {isAdmin && (
             <Link
               href="/admin"
@@ -147,7 +153,6 @@ export default function Navbar() {
             </Link>
           )}
 
-          {/* Usuario */}
           {email ? (
             <div className="flex items-center gap-3 border-l border-white/10 pl-6">
               <span
@@ -203,7 +208,6 @@ export default function Navbar() {
               </Link>
             ))}
 
-            {/* Administración móvil */}
             {isAdmin && (
               <Link
                 href="/admin"
@@ -220,8 +224,13 @@ export default function Navbar() {
             {email ? (
               <>
                 <div className="px-4 py-3">
-                  <p className="text-xs text-zinc-600">Sesión iniciada como</p>
-                  <p className="mt-1 truncate text-sm text-zinc-300">{email}</p>
+                  <p className="text-xs text-zinc-600">
+                    Sesión iniciada como
+                  </p>
+
+                  <p className="mt-1 truncate text-sm text-zinc-300">
+                    {email}
+                  </p>
                 </div>
 
                 <button

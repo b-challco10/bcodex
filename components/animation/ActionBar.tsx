@@ -1,5 +1,7 @@
 "use client";
+
 import { useRef, useState } from "react";
+
 import {
   Code2,
   Copy,
@@ -9,7 +11,9 @@ import {
   X,
   ExternalLink,
 } from "lucide-react";
+
 import JSZip from "jszip";
+
 import { Animation } from "@/types/animation";
 
 interface Props {
@@ -24,9 +28,35 @@ export default function ActionBar({ animation }: Props) {
   const [copied, setCopied] = useState(false);
   const [code, setCode] = useState("");
   const [downloading, setDownloading] = useState(false);
+
   const codeSectionRef = useRef<HTMLDivElement>(null);
+
+  /*
+   * Los proyectos creados desde Admin tienen path vacío.
+   *
+   * Los proyectos antiguos tienen:
+   *
+   * path: "/animations/..."
+   */
+  const isDatabaseProject = animation.path === "";
+
+  /*
+   * Obtiene el código de una pestaña.
+   *
+   * PROYECTO BD:
+   * El código ya está directamente en animation.source.
+   *
+   * PROYECTO ANTIGUO:
+   * source.html/css/js contienen rutas de archivos
+   * dentro de /public.
+   */
   const loadCode = async (tab: CodeTab) => {
     setActiveTab(tab);
+
+    if (isDatabaseProject) {
+      setCode(animation.source[tab]);
+      return;
+    }
 
     const path = animation.source[tab];
 
@@ -38,14 +68,18 @@ export default function ActionBar({ animation }: Props) {
       }
 
       const text = await response.text();
+
       setCode(text);
-    } catch {
+    } catch (error) {
+      console.error("ERROR CARGANDO CÓDIGO:", error);
+
       setCode("// No se pudo cargar este archivo.");
     }
   };
 
   const openCode = async () => {
     setShowCode(true);
+
     await loadCode("html");
 
     setTimeout(() => {
@@ -55,40 +89,65 @@ export default function ActionBar({ animation }: Props) {
       });
     }, 100);
   };
+
   const copyCode = async () => {
-    await navigator.clipboard.writeText(code);
+    try {
+      await navigator.clipboard.writeText(code);
 
-    setCopied(true);
+      setCopied(true);
 
-    setTimeout(() => {
-      setCopied(false);
-    }, 2000);
+      setTimeout(() => {
+        setCopied(false);
+      }, 2000);
+    } catch (error) {
+      console.error("ERROR COPIANDO CÓDIGO:", error);
+    }
   };
 
   const downloadProject = async () => {
-    if (downloading) return;
+    if (downloading) {
+      return;
+    }
 
     setDownloading(true);
 
     try {
       const zip = new JSZip();
 
-      const files = {
-        "index.html": animation.source.html,
-        "style.css": animation.source.css,
-        "script.js": animation.source.js,
-      };
+      /*
+       * PROYECTOS CREADOS DESDE ADMIN
+       *
+       * El código ya está en memoria.
+       */
+      if (isDatabaseProject) {
+        zip.file("index.html", animation.source.html);
+        zip.file("style.css", animation.source.css);
+        zip.file("script.js", animation.source.js);
+      } else {
+        /*
+         * PROYECTOS ANTIGUOS
+         *
+         * Hay que obtener los archivos desde /public.
+         */
+        const files = {
+          "index.html": animation.source.html,
+          "style.css": animation.source.css,
+          "script.js": animation.source.js,
+        };
 
-      for (const [filename, path] of Object.entries(files)) {
-        const response = await fetch(path);
+        for (const [filename, path] of Object.entries(files)) {
+          const response = await fetch(path);
 
-        if (!response.ok) {
-          throw new Error(`No se pudo obtener ${filename}`);
+          if (!response.ok) {
+            throw new Error(
+              `No se pudo obtener ${filename}`
+            );
+          }
+
+          const content = await response.text();
+
+          zip.file(filename, content);
         }
-
-        const content = await response.text();
-
-        zip.file(filename, content);
       }
 
       const blob = await zip.generateAsync({
@@ -103,12 +162,15 @@ export default function ActionBar({ animation }: Props) {
       link.download = `${animation.slug}.zip`;
 
       document.body.appendChild(link);
+
       link.click();
+
       link.remove();
 
       URL.revokeObjectURL(url);
     } catch (error) {
-      console.error(error);
+      console.error("ERROR DESCARGANDO PROYECTO:", error);
+
       alert("No se pudo descargar el proyecto.");
     } finally {
       setDownloading(false);
@@ -128,7 +190,9 @@ export default function ActionBar({ animation }: Props) {
 
         return;
       } catch {
-        // El usuario canceló el menú de compartir.
+        /*
+         * El usuario canceló el menú de compartir.
+         */
         return;
       }
     }
@@ -144,8 +208,11 @@ export default function ActionBar({ animation }: Props) {
 
   return (
     <>
-      {/* Acciones */}
+      {/* ACCIONES */}
+
       <div className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        {/* VER CÓDIGO */}
+
         <button
           type="button"
           onClick={() => {
@@ -156,20 +223,25 @@ export default function ActionBar({ animation }: Props) {
             }
           }}
           className="
-    flex items-center justify-center gap-3
-    rounded-2xl
-    border border-white/10
-    bg-zinc-900
-    px-5 py-4
-    text-white
-    transition
-    hover:border-cyan-400
-    hover:bg-zinc-800
-  "
+            flex items-center justify-center gap-3
+            rounded-2xl
+            border border-white/10
+            bg-zinc-900
+            px-5 py-4
+            text-white
+            transition
+            hover:border-cyan-400
+            hover:bg-zinc-800
+          "
         >
           <Code2 size={20} />
-          <span>{showCode ? "Ocultar código" : "Ver código"}</span>
+
+          <span>
+            {showCode ? "Ocultar código" : "Ver código"}
+          </span>
         </button>
+
+        {/* DESCARGAR */}
 
         <button
           type="button"
@@ -191,8 +263,14 @@ export default function ActionBar({ animation }: Props) {
         >
           <Download size={20} />
 
-          <span>{downloading ? "Preparando..." : "Descargar"}</span>
+          <span>
+            {downloading
+              ? "Preparando..."
+              : "Descargar"}
+          </span>
         </button>
+
+        {/* COMPARTIR */}
 
         <button
           type="button"
@@ -210,53 +288,101 @@ export default function ActionBar({ animation }: Props) {
           "
         >
           <Share2 size={20} />
+
           <span>Compartir</span>
         </button>
-        <a
-          href={animation.publicUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="
-    flex items-center justify-center gap-3
-    rounded-2xl
-    border border-white/10
-    bg-zinc-900
-    px-5 py-4
-    text-white
-    transition
-    hover:border-cyan-400
-    hover:bg-zinc-800
-  "
-        >
-          <ExternalLink size={20} />
-          <span>Animación pública</span>
-        </a>
+
+        {/* ANIMACIÓN PÚBLICA */}
+
+        {animation.publicUrl ? (
+          <a
+            href={animation.publicUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="
+              flex items-center justify-center gap-3
+              rounded-2xl
+              border border-white/10
+              bg-zinc-900
+              px-5 py-4
+              text-white
+              transition
+              hover:border-cyan-400
+              hover:bg-zinc-800
+            "
+          >
+            <ExternalLink size={20} />
+
+            <span>Animación pública</span>
+          </a>
+        ) : (
+          <div
+            className="
+              flex items-center justify-center gap-3
+              rounded-2xl
+              border border-white/10
+              bg-zinc-900
+              px-5 py-4
+              text-zinc-500
+            "
+          >
+            <ExternalLink size={20} />
+
+            <span>Sin URL pública</span>
+          </div>
+        )}
       </div>
 
-      {/* Código */}
+      {/* CÓDIGO */}
+
       {showCode && (
         <div
           ref={codeSectionRef}
-          className="mt-8 scroll-mt-24 overflow-hidden rounded-2xl border border-white/10 bg-zinc-950 animate-in fade-in slide-in-from-bottom-4 duration-500"
+          className="
+            mt-8
+            scroll-mt-24
+            overflow-hidden
+            rounded-2xl
+            border border-white/10
+            bg-zinc-950
+            animate-in
+            fade-in
+            slide-in-from-bottom-4
+            duration-500
+          "
         >
+          {/* CABECERA */}
+
           <div className="flex items-center justify-between border-b border-white/10 px-4 py-4">
             <div>
-              <h2 className="font-semibold text-white">Código del proyecto</h2>
+              <h2 className="font-semibold text-white">
+                Código del proyecto
+              </h2>
 
-              <p className="mt-1 text-xs text-zinc-500">{animation.title}</p>
+              <p className="mt-1 text-xs text-zinc-500">
+                {animation.title}
+              </p>
             </div>
 
             <button
               type="button"
               onClick={() => setShowCode(false)}
-              className="rounded-lg p-2 text-zinc-400 transition hover:bg-white/10 hover:text-white"
+              className="
+                rounded-lg
+                p-2
+                text-zinc-400
+                transition
+                hover:bg-white/10
+                hover:text-white
+              "
               aria-label="Cerrar código"
             >
               <X size={20} />
             </button>
           </div>
 
-          {/* Tabs */}
+          {/* TABS */}
+
           <div className="flex overflow-x-auto border-b border-white/10">
             <CodeTabButton
               active={activeTab === "html"}
@@ -280,7 +406,8 @@ export default function ActionBar({ animation }: Props) {
             </CodeTabButton>
           </div>
 
-          {/* Código */}
+          {/* CÓDIGO */}
+
           <div className="relative">
             <button
               type="button"
@@ -318,7 +445,18 @@ export default function ActionBar({ animation }: Props) {
               )}
             </button>
 
-            <pre className="max-h-[600px] overflow-auto p-5 pt-16 text-xs leading-relaxed text-zinc-300 sm:text-sm">
+            <pre
+              className="
+                max-h-[600px]
+                overflow-auto
+                p-5
+                pt-16
+                text-xs
+                leading-relaxed
+                text-zinc-300
+                sm:text-sm
+              "
+            >
               <code>{code}</code>
             </pre>
           </div>
@@ -334,7 +472,11 @@ interface CodeTabButtonProps {
   children: React.ReactNode;
 }
 
-function CodeTabButton({ active, onClick, children }: CodeTabButtonProps) {
+function CodeTabButton({
+  active,
+  onClick,
+  children,
+}: CodeTabButtonProps) {
   return (
     <button
       type="button"

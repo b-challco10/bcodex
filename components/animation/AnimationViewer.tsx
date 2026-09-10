@@ -1,37 +1,71 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-
 interface Props {
-  src: string;
+  src?: string;
+  html?: string;
+  css?: string;
+  js?: string;
 }
 
-export default function AnimationViewer({ src }: Props) {
-  const iframeRef = useRef<HTMLIFrameElement>(null);
-  const [height, setHeight] = useState(600);
+export default function AnimationViewer({
+  src,
+  html,
+  css,
+  js,
+}: Props) {
+  const isDatabaseProject =
+    html !== undefined || css !== undefined || js !== undefined;
 
-  useEffect(() => {
-    const handleMessage = (event: MessageEvent) => {
-      // Recibir altura del iframe desde el contenido
-      if (event.data && event.data.type === "resize") {
-        setHeight(event.data.height);
-      }
-    };
+  const srcDoc = isDatabaseProject
+    ? `
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0"
+  />
 
-    window.addEventListener("message", handleMessage);
-    return () => window.removeEventListener("message", handleMessage);
-  }, []);
+  <style>
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 600px;
+      overflow: hidden;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    ${css || ""}
+  </style>
+</head>
+
+<body>
+  ${html || ""}
+
+  <script>
+    ${js || ""}
+  </script>
+</body>
+</html>
+`
+    : undefined;
 
   return (
     <div className="relative w-full overflow-hidden rounded-2xl border border-white/10 bg-black shadow-2xl">
       <iframe
-        ref={iframeRef}
         src={src}
+        srcDoc={srcDoc}
         title="Vista previa de la animación"
-        className="block w-full border-0"
-        style={{ height: `${height}px` }}
+        className="block h-[600px] w-full border-0"
         loading="eager"
         allow="autoplay"
+        sandbox="allow-scripts allow-same-origin"
       />
     </div>
   );

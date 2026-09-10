@@ -1,71 +1,51 @@
-"use client";
-
-import { useState } from "react";
-
-import Hero from "@/components/layout/Hero";
-import StatsCards from "@/components/layout/StatsCards";
-import FilterBar from "@/components/animations/FilterBar";
-import SearchBar from "@/components/animations/SearchBar";
-import AnimationGrid from "@/components/animations/AnimationGrid";
-
+import { prisma } from "@/lib/prisma";
 import { animations } from "@/data/animations";
 
-type Filter = "all" | "Canvas" | "Three.js";
+import HomeProjects from "@/components/layout/HomeProjects";
 
-export default function Home() {
-  const [search, setSearch] = useState("");
-  const [activeFilter, setActiveFilter] = useState<Filter>("all");
+export const dynamic = "force-dynamic";
 
-  const filteredAnimations = animations.filter((animation) => {
-    const query = search.toLowerCase().trim();
-
-    const matchesSearch =
-      !query ||
-      animation.title.toLowerCase().includes(query) ||
-      animation.description.toLowerCase().includes(query) ||
-      animation.technology.toLowerCase().includes(query) ||
-      animation.tags.some((tag) =>
-        tag.toLowerCase().includes(query)
-      );
-
-    const matchesFilter =
-      activeFilter === "all" ||
-      animation.technology === activeFilter;
-
-    return matchesSearch && matchesFilter;
+export default async function Home() {
+  const databaseProjects = await prisma.project.findMany({
+    where: {
+      published: true,
+    },
+    orderBy: {
+      createdAt: "desc",
+    },
   });
 
-  return (
-    <div className="mx-auto max-w-7xl px-6 py-12">
-      <Hero />
+  const adminProjects = databaseProjects.map((project) => ({
+    id: 100000 + project.id,
+    slug: project.slug,
+    title: project.title,
+    description: project.description,
 
-      <StatsCards />
+    technology:
+      project.technology === "Three.js"
+        ? ("Three.js" as const)
+        : ("Canvas" as const),
 
-      <SearchBar
-        value={search}
-        onChange={setSearch}
-      />
+    thumbnail:
+      project.thumbnail || "/thumbnails/placeholder.png",
 
-      <FilterBar
-        activeFilter={activeFilter}
-        onFilterChange={setActiveFilter}
-      />
+    tags: project.tags,
 
-      <section id="proyectos">
-        <AnimationGrid animations={filteredAnimations} />
+    path: "",
 
-        {filteredAnimations.length === 0 && (
-          <div className="py-16 text-center">
-            <p className="text-lg text-zinc-400">
-              No se encontraron animaciones.
-            </p>
+    publicUrl: project.publicUrl || "",
 
-            <p className="mt-2 text-sm text-zinc-600">
-              Intenta con otro nombre, tecnología o etiqueta.
-            </p>
-          </div>
-        )}
-      </section>
-    </div>
-  );
+    source: {
+      html: project.html || "",
+      css: project.css || "",
+      js: project.js || "",
+    },
+  }));
+
+  const allProjects = [
+    ...adminProjects,
+    ...animations,
+  ];
+
+  return <HomeProjects projects={allProjects} />;
 }
